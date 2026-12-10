@@ -176,6 +176,42 @@ Verified model evaluation results will be documented after reviewing the trainin
 
 ---
 
+---
+
+## 📊 Model Performance and Data Visualization
+
+### 1. Machine Learning Model Comparison
+
+![Model Comparison](notebooks/AQI_Model_Comparison.png)
+
+### 2. Actual vs Predicted AQI
+
+![Actual vs Predicted](notebooks/Actual_vs_Predicted.png)
+
+### 3. Baseline vs Machine Learning
+
+![Baseline vs ML](notebooks/Baseline_vs_ML.png)
+
+### 4. Feature Importance
+
+![Feature Importance](notebooks/Feature_Importance.png)
+
+### 5. Prediction Error Analysis
+
+![Prediction Error](notebooks/Prediction_Error.png)
+
+### 6. Date-Wise AQI Analysis
+
+![Date Wise AQI](notebooks/Date_Wise_AQI.png)
+
+---
+
+## 📓 Model Training Notebook
+
+[View Complete ML Training Notebook](notebooks/AQI_Model_Training.ipynb)
+
+---
+
 ## ⚙️ Installation and Setup
 
 ### 1. Clone the repository
