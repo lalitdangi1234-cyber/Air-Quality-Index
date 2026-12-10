@@ -48,6 +48,29 @@ The application combines a trained regression model, location-based information 
 
 ---
 
+---
+
+## 📸 Application Screenshots
+
+### Home Page
+
+![Home Page](homepage.png)
+
+### Location Selection
+
+![Location Selection](location-selection.png)
+
+### AQI Result
+
+![AQI Result](aqi-result.png)
+
+### Analytics Dashboard
+
+![Analytics Dashboard](analytics.png)
+
+---
+
+
 ## 🛠️ Technology Stack
 
 | Category | Technologies |
