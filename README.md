@@ -163,20 +163,144 @@ The categories help users understand the estimated level of air pollution.
 
 ---
 
+
+## 📊 Dataset Information
+
+| Parameter | Details |
+|---|---|
+| Dataset | city_day.csv |
+| Original Records | 29,531 |
+| Original Columns | 16 |
+| Cleaned Records | 24,850 |
+| Training-ready Records | 24,343 |
+| Input Features | 13 |
+| Training Samples | 19,474 |
+| Testing Samples | 4,869 |
+| Train-Test Split | 80:20 (Date-sorted) |
+| Target Variable | Next_Day_AQI |
+| Problem Type | Supervised Learning - Regression |
+
+---
+
+## 🧹 Data Preprocessing
+
+- Missing target values removed.
+- Date conversion and chronological sorting.
+- Duplicate city-date records removed.
+- Missing input values handled using median imputation.
+- StandardScaler applied to Linear Regression.
+- Next-day AQI target generated using consecutive dates.
+
+---
+
+## 🧠 Machine Learning Algorithms
+
+The following regression algorithms were trained and evaluated:
+
+1. Linear Regression
+2. Decision Tree Regressor
+3. Random Forest Regressor
+
+---
+
 ## 📈 Model Evaluation
 
-Regression performance can be evaluated using:
+| Machine Learning Model | MAE | RMSE | R² Score |
+|---|---:|---:|---:|
+| Linear Regression | 21.8024 | 38.0282 | 0.821691 |
+| Decision Tree | 19.7699 | 41.4664 | 0.787990 |
+| **Random Forest** | **17.9822** | **35.0346** | **0.848659** |
 
-- Mean Absolute Error (MAE)
-- Mean Squared Error (MSE)
-- Root Mean Squared Error (RMSE)
-- R² Score
+### 🏆 Best Performing Model
 
-Verified model evaluation results will be documented after reviewing the training notebooks.
+![Random Forest](https://img.shields.io/badge/Best_Model-Random_Forest-228B22?style=for-the-badge)
+
+![R2 Score](https://img.shields.io/badge/R²_Score-0.848659-0078D4?style=for-the-badge)
+
+![MAE](https://img.shields.io/badge/MAE-17.98-059669?style=for-the-badge)
+
+![RMSE](https://img.shields.io/badge/RMSE-35.03-FF9800?style=for-the-badge)
+
+Random Forest was selected as the best-performing model
+based on its lowest Mean Absolute Error among the
+evaluated algorithms.
+
+### Random Forest Hyperparameters
+
+| Parameter | Value |
+|---|---|
+| n_estimators | 100 |
+| max_depth | 15 |
+| min_samples_leaf | 3 |
+| random_state | 42 |
+| n_jobs | -1 |
 
 ---
 
+## 📉 Baseline vs Machine Learning
+
+| Approach | MAE |
+|---|---:|
+| Persistence Baseline | 20.88 |
+| Random Forest | 17.98 |
+
+The Random Forest model achieved approximately
+13.9% lower MAE compared to the persistence baseline.
+
 ---
+
+## 🔮 Next-Day AQI Prediction
+
+The model uses current-day AQI and air pollutant
+measurements to estimate the next day's AQI.
+
+### Input Features
+
+- AQI
+- PM2.5
+- PM10
+- NO
+- NO2
+- NOx
+- NH3
+- CO
+- SO2
+- O3
+- Benzene
+- Toluene
+- Xylene
+
+### Output
+
+Predicted Next-Day Air Quality Index.
+
+---
+
+## 💾 Model Serialization
+
+The trained model is saved using Joblib.
+
+Model file: `models/best_aqi_model.pkl`
+
+The saved artifact contains the trained pipeline,
+feature names and selected model name.
+
+---
+
+## ⚠️ Evaluation Limitations
+
+The reported metrics are based on the saved notebook
+evaluation results.
+
+Further validation using strictly separated dates,
+time-series cross-validation and an independent
+final test set is recommended.
+
+R² Score represents explained variance and should
+not be interpreted as classification accuracy.
+
+---
+
 
 ## 📊 Model Performance and Data Visualization
 
