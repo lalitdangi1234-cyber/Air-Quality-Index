@@ -17,13 +17,29 @@ from flask import Flask, jsonify, render_template, request
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "best_aqi_model.pkl"
+MODEL_PATH = BASE_DIR / "models" / "tuned_aqi_candidate.pkl"
+
+if not MODEL_PATH.exists():
+    raise FileNotFoundError(
+        f"Model file not found: {MODEL_PATH}"
+    )
 
 model_bundle = joblib.load(MODEL_PATH)
 
-model = model_bundle["model"]
+model = model_bundle["pipeline"]
+
 features = list(model_bundle["features"])
+
 model_name = model_bundle["model_name"]
+
+print("=" * 60)
+print("AIR QUALITY INDEX - MODEL LOADED")
+print("=" * 60)
+print("Model:", model_name)
+print("Total Features:", len(features))
+print("Model Path:", MODEL_PATH)
+print("Features:", features)
+print("=" * 60)
 
 
 # ==========================================
@@ -652,9 +668,28 @@ def config():
     return jsonify({
         "project": "Air Quality Index",
         "model": model_name,
-        "features": features
-    })
+        "features": features,
+        "model_version": "2.0",
+        "model_type": "Regression",
+        "prediction_target": "Next-Day AQI",
+        "training_period": "2015-2018",
 
+        "evaluation": {
+            "test_r2": 0.8664,
+            "test_mae": 19.6730,
+            "test_rmse": 38.3243,
+            "baseline_improvement": 14.85,
+            "testing_records": 6872,
+            "testing_cities": 26
+        },
+
+        "aqi_scale": "Indian AQI (historical dataset)",
+
+        "limitations": (
+            "Historical evaluation only. "
+            "Live prediction performance is not verified."
+        )
+    })
 
 # ==========================================
 # GET STATES
@@ -991,8 +1026,11 @@ def live_aqi():
 # ML NEXT-DAY AQI PREDICTION
 # ==========================================
 
+
 @app.post("/predict")
 def predict():
+
+    # 1. Validate JSON input
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
@@ -1000,6 +1038,7 @@ def predict():
             "error": "Valid JSON input required."
         }), 400
 
+    # 2. Check missing features
     missing = [
         feature
         for feature in features
@@ -1012,66 +1051,86 @@ def predict():
             "missing": missing
         }), 400
 
-    try:
-        input_df = pd.DataFrame([
-            {
-                feature: data[feature]
-                for feature in features
-            }
-        ])
+    # 3. Validate individual feature values
+    validated_data = {}
 
-        input_df = input_df.apply(
-            pd.to_numeric,
-            errors="coerce"
+    for feature in features:
+
+        raw_value = data[feature]
+
+        # Reject boolean values
+        if isinstance(raw_value, bool):
+            return jsonify({
+                "error": f"{feature} must be numeric.",
+                "feature": feature
+            }), 400
+
+        # Convert input to numeric value
+        try:
+            value = float(raw_value)
+
+        except (ValueError, TypeError, OverflowError):
+            return jsonify({
+                "error": f"{feature} must be numeric.",
+                "feature": feature
+            }), 400
+
+        # Reject NaN and Infinity
+        if not math.isfinite(value):
+            return jsonify({
+                "error": f"{feature} must be a finite number.",
+                "feature": feature
+            }), 400
+
+        # Reject negative pollutant values and AQI
+        if value < 0:
+            return jsonify({
+                "error": f"{feature} cannot be negative.",
+                "feature": feature
+            }), 400
+
+        validated_data[feature] = value
+
+    # 4. Create model input
+    try:
+
+        input_df = pd.DataFrame(
+            [validated_data],
+            columns=features
         )
 
-        if not input_df.notna().all().all():
-            return jsonify({
-                "error": "All inputs must be numeric."
-            }), 400
-
-        if not all(
-            math.isfinite(float(value))
-            for value in input_df.iloc[0]
-        ):
-            return jsonify({
-                "error": "Inputs must be finite numbers."
-            }), 400
-
+        # 5. Generate prediction
         prediction = float(
             model.predict(input_df)[0]
         )
 
+        # 6. Validate model output
         if not math.isfinite(prediction):
             return jsonify({
                 "error": "Model returned an invalid prediction."
             }), 500
 
-        prediction = max(
-            0.0,
-            prediction
-        )
+        prediction = max(0.0, prediction)
 
+        # 7. Return successful response
         return jsonify({
-            "predicted_next_day_aqi":
-                round(prediction, 2),
+            "predicted_next_day_aqi": round(prediction, 2),
 
-            "aqi_scale":
-                "Indian AQI (historical dataset)",
+            "aqi_scale": "Indian AQI (historical dataset)",
 
             "model": model_name,
 
-            "health_advisory":
-                indian_advisory(prediction)
+            "health_advisory": indian_advisory(prediction)
         })
 
-    except (
-        ValueError,
-        TypeError
-    ) as error:
+    except Exception:
+
+        app.logger.exception("AQI prediction failed")
+
         return jsonify({
-            "error": str(error)
-        }), 400
+            "error": "Unable to generate AQI prediction."
+        }), 500
+
 
 
 # ==========================================

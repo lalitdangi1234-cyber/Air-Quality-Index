@@ -668,3 +668,172 @@ footer p {
         width: 100%;
     }
 }
+/* ==========================================
+   EXTRA TREES V2.0 - MODEL PERFORMANCE
+   ========================================== */
+
+#model-performance {
+    margin-top: 35px;
+    scroll-margin-top: 25px;
+}
+
+#modelIdentity {
+    color: #0f766e;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.performance-card {
+    border-top: 4px solid #0f766e;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.performance-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.performance-card h2 {
+    color: #0f766e;
+    font-size: 32px;
+    font-weight: 700;
+    margin-top: 16px;
+}
+
+.performance-card small {
+    color: #64748b;
+}
+
+#modelDetails {
+    margin-top: 18px;
+    margin-bottom: 22px;
+    padding: 16px;
+    line-height: 1.8;
+}
+
+#evaluationStatus {
+    margin: 15px 0;
+}
+
+#evaluationStatus:empty {
+    display: none;
+}
+
+/* PERFORMANCE CHARTS */
+
+#model-performance .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+#model-performance .chart-container {
+    height: 360px;
+    min-height: 280px;
+}
+
+#model-performance .importance-chart {
+    height: 420px;
+}
+
+/* EVALUATION IMAGE GALLERY */
+
+#evaluationGallery {
+    margin-top: 20px;
+    margin-bottom: 25px;
+}
+
+.evaluation-figure {
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+}
+
+.evaluation-figure:hover {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.evaluation-figure h2 {
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+.evaluation-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+/* MODEL LIMITATIONS */
+
+.model-limitations {
+    margin-top: 25px;
+    border-left: 4px solid #f59e0b;
+    background: #fffbeb;
+}
+
+.model-limitations h2 {
+    color: #92400e;
+}
+
+.model-limitations ul {
+    padding-left: 22px;
+    margin-bottom: 0;
+}
+
+.model-limitations li {
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 10px;
+    line-height: 1.7;
+}
+
+/* RESPONSIVE PERFORMANCE DASHBOARD */
+
+@media (max-width: 1050px) {
+
+    .performance-card h2 {
+        font-size: 28px;
+    }
+
+}
+
+@media (max-width: 750px) {
+
+    #model-performance .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #model-performance .chart-container {
+        height: 340px;
+    }
+
+    #model-performance .importance-chart {
+        height: 420px;
+    }
+
+    .evaluation-figure {
+        padding: 15px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .performance-card h2 {
+        font-size: 25px;
+    }
+
+    #model-performance .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .model-limitations {
+        padding: 15px;
+    }
+
+}

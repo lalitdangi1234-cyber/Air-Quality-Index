@@ -230,6 +230,14 @@ async function initializeDashboard() {
     });
 
     console.log("ML model loaded:", data.model);
+
+loadModelPerformance(data).catch(error => {
+    showMessage(
+        "evaluationStatus",
+        error.message,
+        "error"
+    );
+});
 }
 
 
@@ -1648,86 +1656,454 @@ if (document.readyState === "loading") {
    ML MODEL PERFORMANCE
    ========================================== */
 
-function createModelComparisonChart() {
+/* ==========================================
+   EXTRA TREES V2.0 - MODEL PERFORMANCE
+   ========================================== */
 
-    const canvas = document.getElementById(
-        "modelComparisonChart"
+async function loadModelPerformance(config) {
+
+    const evaluation = config.evaluation || {};
+
+    // MODEL INFORMATION
+
+    setSummaryText(
+        "modelIdentity",
+        `${config.model} V${config.model_version || "—"}`
+        + " | "
+        + (config.prediction_target || "Next-Day AQI")
     );
 
-    if (!canvas) return;
+    // R2 SCORE
 
-    if (typeof Chart === "undefined") {
-        console.error("Chart.js is not available.");
+    setSummaryText(
+        "metricR2",
+        formatNumber(evaluation.test_r2, 4)
+    );
+
+    // MEAN ABSOLUTE ERROR
+
+    setSummaryText(
+        "metricMAE",
+        formatNumber(evaluation.test_mae, 3)
+    );
+
+    // ROOT MEAN SQUARED ERROR
+
+    setSummaryText(
+        "metricRMSE",
+        formatNumber(evaluation.test_rmse, 4)
+    );
+
+    // BASELINE IMPROVEMENT
+
+    setSummaryText(
+        "metricImprovement",
+        evaluation.baseline_improvement == null
+            ? "Unavailable"
+            : formatNumber(
+                evaluation.baseline_improvement,
+                2
+            ) + "%"
+    );
+
+    // MODEL DETAILS
+
+    setSummaryText(
+        "modelDetails",
+        `Historical Test Records: ${
+            evaluation.testing_records ?? "Unavailable"
+        } | Testing Cities: ${
+            evaluation.testing_cities ?? "Unavailable"
+        } | Training Period: ${
+            config.training_period || "Unavailable"
+        } | ${config.limitations || ""}`
+    );
+
+    // LOAD MODEL EVALUATION JSON
+
+    const report = await fetchJSON(
+        "/static/data/model_evaluation.json?v=2"
+    );
+
+    // VERIFY MODEL VERSION
+
+    if (
+        report.model !== config.model ||
+        report.model_version !== config.model_version
+    ) {
+
+        throw new Error(
+            "Evaluation report does not match "
+            + "the currently loaded ML model."
+        );
+
+    }
+
+    // CHECK CHART.JS
+
+    if (typeof Chart !== "undefined") {
+
+        createAdvancedModelChart(report);
+
+        createFeatureImportanceChart(report);
+
+        createBaselineComparisonChart(
+            report,
+            evaluation
+        );
+
+        showMessage("evaluationStatus", "");
+
+    } else {
+
+        showMessage(
+            "evaluationStatus",
+            "Chart.js could not load. "
+            + "Check your internet connection.",
+            "error"
+        );
+
+    }
+
+    // DISPLAY ORIGINAL REPORT IMAGES
+
+    renderEvaluationGallery(report);
+
+}
+
+
+/* ==========================================
+   COMMON PERFORMANCE CHART FUNCTION
+   ========================================== */
+
+function createPerformanceChart(
+    canvasId,
+    labels,
+    values,
+    chartLabel,
+    colors,
+    horizontal = false
+) {
+
+    const canvas = getElement(canvasId);
+
+    if (!canvas) {
         return;
     }
 
-    // Avoid duplicate charts
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
     const existingChart = Chart.getChart(canvas);
 
     if (existingChart) {
         existingChart.destroy();
     }
 
+    const numericAxis = horizontal ? "x" : "y";
+
     new Chart(canvas, {
+
         type: "bar",
 
         data: {
-            labels: [
-                "Linear Regression",
-                "Decision Tree",
-                "Random Forest"
-            ],
 
-            datasets: [{
-                label: "R² Score",
+            labels: labels,
 
-                data: [
-                    0.8217,
-                    0.7880,
-                    0.8487
-                ],
+            datasets: [
 
-                backgroundColor: [
-                    "#38bdf8",
-                    "#f59e0b",
-                    "#0f766e"
-                ],
+                {
+                    label: chartLabel,
 
-                borderRadius: 8
-            }]
+                    data: values,
+
+                    backgroundColor: colors,
+
+                    borderRadius: 7,
+
+                    borderSkipped: false
+                }
+
+            ]
+
         },
 
         options: {
+
+            indexAxis: horizontal ? "y" : "x",
+
             responsive: true,
+
             maintainAspectRatio: false,
 
+            animation: {
+                duration: 700
+            },
+
             plugins: {
+
                 legend: {
                     display: true
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function(context) {
+
+                            const value = horizontal
+                                ? context.parsed.x
+                                : context.parsed.y;
+
+                            return chartLabel
+                                + ": "
+                                + formatNumber(value, 2);
+
+                        }
+
+                    }
+
                 }
+
             },
 
             scales: {
-                y: {
+
+                [numericAxis]: {
+
                     beginAtZero: true,
-                    max: 1,
 
                     title: {
                         display: true,
-                        text: "R² Score"
+                        text: chartLabel
                     }
+
                 }
+
             }
+
         }
+
     });
+
 }
 
-// Run when page is ready
-if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        createModelComparisonChart
+
+/* ==========================================
+   ML ALGORITHM COMPARISON
+   ========================================== */
+
+function createAdvancedModelChart(report) {
+
+    const models = report.validation || [];
+
+    const labels = models.map(
+        item => item.model
     );
-} else {
-    createModelComparisonChart();
+
+    const values = models.map(
+        item => item.mae
+    );
+
+    const colors = models.map(item => {
+
+        if (item.model === "Tuned Extra Trees") {
+            return "#0f766e";
+        }
+
+        if (item.model === "Persistence Baseline") {
+            return "#f59e0b";
+        }
+
+        return "#94a3b8";
+
+    });
+
+    createPerformanceChart(
+
+        "modelComparisonChart",
+
+        labels,
+
+        values,
+
+        "Validation MAE",
+
+        colors,
+
+        true
+
+    );
+
+}
+
+
+/* ==========================================
+   FEATURE IMPORTANCE CHART
+   ========================================== */
+
+function createFeatureImportanceChart(report) {
+
+    const features = report.importance || [];
+
+    const labels = features.map(
+        item => item.feature
+    );
+
+    const values = features.map(
+        item => item.importance * 100
+    );
+
+    const colors = features.map(
+        (item, index) => {
+
+            if (index === 0) {
+                return "#064e3b";
+            }
+
+            if (index < 3) {
+                return "#0f766e";
+            }
+
+            return "#5eead4";
+
+        }
+    );
+
+    createPerformanceChart(
+
+        "importanceChart",
+
+        labels,
+
+        values,
+
+        "Feature Importance (%)",
+
+        colors,
+
+        true
+
+    );
+
+}
+
+
+/* ==========================================
+   BASELINE VS EXTRA TREES
+   ========================================== */
+
+function createBaselineComparisonChart(
+    report,
+    evaluation
+) {
+
+    const baselineMAE = report.baseline?.mae;
+
+    const modelMAE = evaluation.test_mae;
+
+    if (
+        !Number.isFinite(baselineMAE) ||
+        !Number.isFinite(modelMAE)
+    ) {
+        return;
+    }
+
+    createPerformanceChart(
+
+        "baselineChart",
+
+        [
+            "Persistence Baseline",
+            "Extra Trees V2.0"
+        ],
+
+        [
+            baselineMAE,
+            modelMAE
+        ],
+
+        "Test MAE",
+
+        [
+            "#f59e0b",
+            "#0f766e"
+        ],
+
+        false
+
+    );
+
+}
+
+
+/* ==========================================
+   ORIGINAL EVALUATION REPORT GALLERY
+   ========================================== */
+
+function renderEvaluationGallery(report) {
+
+    const gallery = getElement(
+        "evaluationGallery"
+    );
+
+    if (!gallery) {
+        return;
+    }
+
+    gallery.replaceChildren();
+
+    const images = report.images || [];
+
+    images.forEach(item => {
+
+        const card = document.createElement(
+            "section"
+        );
+
+        card.className =
+            "dashboard-card evaluation-figure";
+
+        addText(
+            card,
+            "h2",
+            item.title
+        );
+
+        const image = document.createElement(
+            "img"
+        );
+
+        image.src =
+            "/static/reports/" + item.file;
+
+        image.alt = item.title;
+
+        image.loading = "lazy";
+
+        image.addEventListener(
+            "error",
+            function() {
+
+                image.remove();
+
+                addText(
+                    card,
+                    "p",
+                    "Report image unavailable. "
+                    + "Copy the original graph "
+                    + "into static/reports."
+                );
+
+            }
+        );
+
+        card.appendChild(image);
+
+        gallery.appendChild(card);
+
+    });
+
 }

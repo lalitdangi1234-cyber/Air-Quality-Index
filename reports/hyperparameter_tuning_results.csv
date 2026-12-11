@@ -1,0 +1,3 @@
+Model,CV_MAE,Train_MAE,Train_R2,Validation_MAE,Validation_RMSE,Validation_R2,R2_Gap,Best_Parameters,Time_Seconds
+Extra Trees,34.5994656939675,23.00827062715205,0.9169450421884578,29.31596796688226,64.05790514670696,0.834957769921405,0.08198727226705282,"{'model__n_estimators': 200, 'model__min_samples_split': 5, 'model__min_samples_leaf': 5, 'model__max_features': 1.0, 'model__max_depth': 15}",36.746761083602905
+Random Forest,34.34591998429904,25.062572533201408,0.9220211440599221,29.59158722562886,64.05842724754677,0.8349550795731056,0.08706606448681653,"{'model__n_estimators': 300, 'model__min_samples_split': 5, 'model__min_samples_leaf': 2, 'model__max_features': 0.7, 'model__max_depth': 8}",96.60057234764099

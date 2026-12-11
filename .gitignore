@@ -1,12 +1,57 @@
+# Python Virtual Environment
 venv/
 .venv/
+env/
+
+# Python Cache
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+
+# Environment Variables and Secrets
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
+
+# Jupyter Notebook Cache
 .ipynb_checkpoints/
+
+# Testing Cache
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Local Datasets
 dataset/
-venv/
-.venv/
-.env
+
+# Backup Files
+app_backup*.py
+*_backup.py
+*.bak
+*.tmp
+*.pycode
+
+# Compressed Files
+*.zip
+*.rar
+*.7z
+
+# Unselected ML Model
+models/advanced_aqi_candidate.pkl
+
+# Generated Prediction Data
+reports/final/final_predictions.csv
+
+# IDE Configuration
+.vscode/
+.idea/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log Files
+*.log

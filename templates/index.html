@@ -294,58 +294,184 @@
 
 
 <!-- ML MODEL PERFORMANCE -->
+<!-- ML MODEL PERFORMANCE -->
+
 <section id="model-performance" class="analytics-section">
 
     <div class="section-title">
         <h2>🎯 ML Model Performance</h2>
-        <p>Evaluation results from the training notebook.</p>
+        <p id="modelIdentity">
+            Loading model configuration...
+        </p>
     </div>
 
+    <!-- PERFORMANCE METRICS -->
+
     <div class="summary-grid">
-        <div class="summary-card">
+
+        <div class="summary-card performance-card">
             <div class="summary-top">
                 <span>R² Score</span>
                 <span class="summary-icon">🎯</span>
             </div>
-            <h2>0.8487</h2>
-            <p>Random Forest</p>
+
+            <h2 id="metricR2">--</h2>
+            <p>Coefficient of Determination</p>
             <small>Higher is better</small>
         </div>
 
-        <div class="summary-card">
+        <div class="summary-card performance-card">
             <div class="summary-top">
                 <span>Mean Absolute Error</span>
                 <span class="summary-icon">📏</span>
             </div>
-            <h2>17.98</h2>
+
+            <h2 id="metricMAE">--</h2>
             <p>MAE</p>
             <small>Lower is better</small>
         </div>
 
-        <div class="summary-card">
+        <div class="summary-card performance-card">
             <div class="summary-top">
                 <span>Root Mean Squared Error</span>
                 <span class="summary-icon">📉</span>
             </div>
-            <h2>35.03</h2>
+
+            <h2 id="metricRMSE">--</h2>
             <p>RMSE</p>
             <small>Lower is better</small>
         </div>
-    </div>
 
-    <div class="dashboard-card">
-        <h2>📊 ML Algorithm Comparison</h2>
-        <p>R² scores on the recorded test evaluation.</p>
+        <div class="summary-card performance-card">
+            <div class="summary-top">
+                <span>Baseline Improvement</span>
+                <span class="summary-icon">🚀</span>
+            </div>
 
-        <div class="chart-container">
-            <canvas id="modelComparisonChart"></canvas>
+            <h2 id="metricImprovement">--</h2>
+            <p>Test MAE Reduction</p>
+            <small>Higher is better</small>
         </div>
+
     </div>
 
-    <p class="prediction-note">
-        These metrics are saved training evaluation results,
-        not live prediction accuracy.
+    <p id="modelDetails"
+       class="prediction-note"
+       aria-live="polite">
     </p>
+
+    <div id="evaluationStatus"
+         aria-live="polite">
+    </div>
+
+    <!-- PERFORMANCE CHARTS -->
+
+    <div class="analytics-grid">
+
+        <section class="dashboard-card">
+
+            <h2>📊 ML Algorithm Comparison</h2>
+
+            <p>
+                Validation MAE comparison.
+                Lower values indicate better performance.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="modelComparisonChart"></canvas>
+            </div>
+
+        </section>
+
+        <section class="dashboard-card">
+
+            <h2>📈 Feature Importance</h2>
+
+            <p>
+                Relative feature importance in the
+                Extra Trees regression model.
+                Importance does not establish causation.
+            </p>
+
+            <div class="chart-container importance-chart">
+                <canvas id="importanceChart"></canvas>
+            </div>
+
+        </section>
+
+        <section class="dashboard-card full-chart">
+
+            <h2>🏆 Baseline vs Extra Trees</h2>
+
+            <p>
+                Historical test MAE comparison.
+                The persistence baseline uses today's
+                AQI to predict tomorrow's AQI.
+            </p>
+
+            <div class="chart-container">
+                <canvas id="baselineChart"></canvas>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- EVALUATION REPORTS -->
+
+    <div class="section-title">
+
+        <h2>📚 Detailed Model Evaluation</h2>
+
+        <p>
+            Original graphs generated during model
+            training, tuning and testing.
+        </p>
+
+    </div>
+
+    <div class="analytics-grid"
+         id="evaluationGallery">
+    </div>
+
+    <!-- MODEL LIMITATIONS -->
+
+    <section class="dashboard-card model-limitations">
+
+        <h2>⚠️ Model Limitations</h2>
+
+        <ul>
+            <li>
+                Evaluation is based on historical air
+                quality data.
+            </li>
+
+            <li>
+                Live prediction performance has not
+                been independently verified.
+            </li>
+
+            <li>
+                Extreme AQI values above 500 are
+                more difficult to predict.
+            </li>
+
+            <li>
+                R² is not percentage accuracy.
+            </li>
+
+            <li>
+                Live US AQI and predicted Indian AQI
+                use different AQI scales.
+            </li>
+
+            <li>
+                Predictions depend on the quality
+                of input pollutant measurements.
+            </li>
+        </ul>
+
+    </section>
 
 </section>
 
