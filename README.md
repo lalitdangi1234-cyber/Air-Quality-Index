@@ -21,6 +21,27 @@ Air Quality Index is an end-to-end machine learning and web development project 
 
 Version 2.0 introduces an optimized Extra Trees regression model, chronological dataset splitting, time-series cross-validation, hyperparameter tuning, detailed model evaluation, and an interactive analytics dashboard.
 
+
+## 🖥️ Application Screenshots
+
+The following screenshots show the earlier application interface.
+
+### Homepage
+
+![Homepage](homepage.png)
+
+### Location Selection
+
+![Location Selection](location-selection.png)
+
+### Air Quality Result
+
+![AQI Result](aqi-result.png)
+
+### Analytics Dashboard
+
+![Analytics Dashboard](analytics.png)
+
 ## ✨ Key Features
 
 - Live modeled air quality information
